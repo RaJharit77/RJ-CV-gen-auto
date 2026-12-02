@@ -1,0 +1,46 @@
+
+import { NextRequest, NextResponse } from "next/server";
+import { renderToBuffer } from "@react-pdf/renderer";
+import { createElement } from "react";
+import { ResumePDF } from "@/components/pdf/ResumePDF";
+import { prisma } from "@/lib/prisma";
+
+export async function GET(request: NextRequest) {
+    try {
+        const searchParams = request.nextUrl.searchParams;
+
+        const lang = searchParams.get("lang") === "en" ? "en" : "fr";
+
+        // Récupérer les données du CV
+        const resume = await prisma.resume.findFirst();
+
+        if (!resume) {
+            return NextResponse.json(
+                { error: "Aucune donnée de CV trouvée" },
+                { status: 404 }
+            );
+        }
+
+        // Générer le PDF
+        const pdfDocument = createElement(ResumePDF, {
+            data: resume as unknown as Parameters<typeof ResumePDF>[0]["data"],
+            lang,
+        }) as Parameters<typeof renderToBuffer>[0];
+        const pdfBuffer = await renderToBuffer(pdfDocument);
+
+        return new NextResponse(new Uint8Array(pdfBuffer), {
+            headers: {
+                "Content-Type": "application/pdf",
+                "Content-Disposition": `attachment; filename="CV-${lang}.pdf"`,
+                "Cache-Control": "no-store",
+            },
+        });
+    } catch (error) {
+        console.error("Erreur génération PDF :", error);
+
+        return NextResponse.json(
+            { error: "Impossible de générer le PDF" },
+            { status: 500 }
+        );
+    }
+}

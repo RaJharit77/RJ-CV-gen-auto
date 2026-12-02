@@ -1,0 +1,24 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Resume {
+  id           String   @id @default(cuid(2))
+
+  profileFr    Json?
+  experienceFr Json?
+  educationFr  Json?
+  skillsFr     Json?
+
+  profileEn    Json?
+  experienceEn Json?
+  educationEn  Json?
+  skillsEn     Json?
+
+  updatedAt    DateTime @default(now()) @updatedAt @db.Timestamp(3)
+}

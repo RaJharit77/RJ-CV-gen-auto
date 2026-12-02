@@ -1,3 +1,20 @@
 allowBuilds:
+  esbuild: true
   sharp: false
   unrs-resolver: false
+permissions:
+  '@prisma/engines':
+    build: true
+  '@prisma/orm-postgres':
+    skills: true
+  prisma:
+    build: true
+    skills: true
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .cursor/skills
+    - .gemini/skills
+    - .github/skills
