@@ -76,10 +76,14 @@ export const ResumeScalarFieldEnum = {
   experienceFr: 'experienceFr',
   educationFr: 'educationFr',
   skillsFr: 'skillsFr',
+  languagesFr: 'languagesFr',
+  interestsFr: 'interestsFr',
   profileEn: 'profileEn',
   experienceEn: 'experienceEn',
   educationEn: 'educationEn',
   skillsEn: 'skillsEn',
+  languagesEn: 'languagesEn',
+  interestsEn: 'interestsEn',
   updatedAt: 'updatedAt'
 } as const
 

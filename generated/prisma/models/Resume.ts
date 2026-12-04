@@ -40,10 +40,14 @@ export type ResumeCountAggregateOutputType = {
   experienceFr: number
   educationFr: number
   skillsFr: number
+  languagesFr: number
+  interestsFr: number
   profileEn: number
   experienceEn: number
   educationEn: number
   skillsEn: number
+  languagesEn: number
+  interestsEn: number
   updatedAt: number
   _all: number
 }
@@ -65,10 +69,14 @@ export type ResumeCountAggregateInputType = {
   experienceFr?: true
   educationFr?: true
   skillsFr?: true
+  languagesFr?: true
+  interestsFr?: true
   profileEn?: true
   experienceEn?: true
   educationEn?: true
   skillsEn?: true
+  languagesEn?: true
+  interestsEn?: true
   updatedAt?: true
   _all?: true
 }
@@ -151,10 +159,14 @@ export type ResumeGroupByOutputType = {
   experienceFr: runtime.JsonValue | null
   educationFr: runtime.JsonValue | null
   skillsFr: runtime.JsonValue | null
+  languagesFr: runtime.JsonValue | null
+  interestsFr: runtime.JsonValue | null
   profileEn: runtime.JsonValue | null
   experienceEn: runtime.JsonValue | null
   educationEn: runtime.JsonValue | null
   skillsEn: runtime.JsonValue | null
+  languagesEn: runtime.JsonValue | null
+  interestsEn: runtime.JsonValue | null
   updatedAt: Date
   _count: ResumeCountAggregateOutputType | null
   _min: ResumeMinAggregateOutputType | null
@@ -185,10 +197,14 @@ export type ResumeWhereInput = {
   experienceFr?: Prisma.JsonNullableFilter<"Resume">
   educationFr?: Prisma.JsonNullableFilter<"Resume">
   skillsFr?: Prisma.JsonNullableFilter<"Resume">
+  languagesFr?: Prisma.JsonNullableFilter<"Resume">
+  interestsFr?: Prisma.JsonNullableFilter<"Resume">
   profileEn?: Prisma.JsonNullableFilter<"Resume">
   experienceEn?: Prisma.JsonNullableFilter<"Resume">
   educationEn?: Prisma.JsonNullableFilter<"Resume">
   skillsEn?: Prisma.JsonNullableFilter<"Resume">
+  languagesEn?: Prisma.JsonNullableFilter<"Resume">
+  interestsEn?: Prisma.JsonNullableFilter<"Resume">
   updatedAt?: Prisma.DateTimeFilter<"Resume"> | Date | string
 }
 
@@ -198,10 +214,14 @@ export type ResumeOrderByWithRelationInput = {
   experienceFr?: Prisma.SortOrderInput | Prisma.SortOrder
   educationFr?: Prisma.SortOrderInput | Prisma.SortOrder
   skillsFr?: Prisma.SortOrderInput | Prisma.SortOrder
+  languagesFr?: Prisma.SortOrderInput | Prisma.SortOrder
+  interestsFr?: Prisma.SortOrderInput | Prisma.SortOrder
   profileEn?: Prisma.SortOrderInput | Prisma.SortOrder
   experienceEn?: Prisma.SortOrderInput | Prisma.SortOrder
   educationEn?: Prisma.SortOrderInput | Prisma.SortOrder
   skillsEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  languagesEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  interestsEn?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -214,10 +234,14 @@ export type ResumeWhereUniqueInput = Prisma.AtLeast<{
   experienceFr?: Prisma.JsonNullableFilter<"Resume">
   educationFr?: Prisma.JsonNullableFilter<"Resume">
   skillsFr?: Prisma.JsonNullableFilter<"Resume">
+  languagesFr?: Prisma.JsonNullableFilter<"Resume">
+  interestsFr?: Prisma.JsonNullableFilter<"Resume">
   profileEn?: Prisma.JsonNullableFilter<"Resume">
   experienceEn?: Prisma.JsonNullableFilter<"Resume">
   educationEn?: Prisma.JsonNullableFilter<"Resume">
   skillsEn?: Prisma.JsonNullableFilter<"Resume">
+  languagesEn?: Prisma.JsonNullableFilter<"Resume">
+  interestsEn?: Prisma.JsonNullableFilter<"Resume">
   updatedAt?: Prisma.DateTimeFilter<"Resume"> | Date | string
 }, "id">
 
@@ -227,10 +251,14 @@ export type ResumeOrderByWithAggregationInput = {
   experienceFr?: Prisma.SortOrderInput | Prisma.SortOrder
   educationFr?: Prisma.SortOrderInput | Prisma.SortOrder
   skillsFr?: Prisma.SortOrderInput | Prisma.SortOrder
+  languagesFr?: Prisma.SortOrderInput | Prisma.SortOrder
+  interestsFr?: Prisma.SortOrderInput | Prisma.SortOrder
   profileEn?: Prisma.SortOrderInput | Prisma.SortOrder
   experienceEn?: Prisma.SortOrderInput | Prisma.SortOrder
   educationEn?: Prisma.SortOrderInput | Prisma.SortOrder
   skillsEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  languagesEn?: Prisma.SortOrderInput | Prisma.SortOrder
+  interestsEn?: Prisma.SortOrderInput | Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ResumeCountOrderByAggregateInput
   _max?: Prisma.ResumeMaxOrderByAggregateInput
@@ -246,10 +274,14 @@ export type ResumeScalarWhereWithAggregatesInput = {
   experienceFr?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
   educationFr?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
   skillsFr?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
+  languagesFr?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
+  interestsFr?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
   profileEn?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
   experienceEn?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
   educationEn?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
   skillsEn?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
+  languagesEn?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
+  interestsEn?: Prisma.JsonNullableWithAggregatesFilter<"Resume">
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Resume"> | Date | string
 }
 
@@ -259,10 +291,14 @@ export type ResumeCreateInput = {
   experienceFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   profileEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   experienceEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -272,10 +308,14 @@ export type ResumeUncheckedCreateInput = {
   experienceFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   profileEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   experienceEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -285,10 +325,14 @@ export type ResumeUpdateInput = {
   experienceFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   profileEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   experienceEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -298,10 +342,14 @@ export type ResumeUncheckedUpdateInput = {
   experienceFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   profileEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   experienceEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -311,10 +359,14 @@ export type ResumeCreateManyInput = {
   experienceFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   profileEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   experienceEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Date | string
 }
 
@@ -324,10 +376,14 @@ export type ResumeUpdateManyMutationInput = {
   experienceFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   profileEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   experienceEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -337,10 +393,14 @@ export type ResumeUncheckedUpdateManyInput = {
   experienceFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsFr?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   profileEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   experienceEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   educationEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   skillsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  languagesEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  interestsEn?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -350,10 +410,14 @@ export type ResumeCountOrderByAggregateInput = {
   experienceFr?: Prisma.SortOrder
   educationFr?: Prisma.SortOrder
   skillsFr?: Prisma.SortOrder
+  languagesFr?: Prisma.SortOrder
+  interestsFr?: Prisma.SortOrder
   profileEn?: Prisma.SortOrder
   experienceEn?: Prisma.SortOrder
   educationEn?: Prisma.SortOrder
   skillsEn?: Prisma.SortOrder
+  languagesEn?: Prisma.SortOrder
+  interestsEn?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
 
@@ -383,10 +447,14 @@ export type ResumeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   experienceFr?: boolean
   educationFr?: boolean
   skillsFr?: boolean
+  languagesFr?: boolean
+  interestsFr?: boolean
   profileEn?: boolean
   experienceEn?: boolean
   educationEn?: boolean
   skillsEn?: boolean
+  languagesEn?: boolean
+  interestsEn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["resume"]>
 
@@ -396,10 +464,14 @@ export type ResumeSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   experienceFr?: boolean
   educationFr?: boolean
   skillsFr?: boolean
+  languagesFr?: boolean
+  interestsFr?: boolean
   profileEn?: boolean
   experienceEn?: boolean
   educationEn?: boolean
   skillsEn?: boolean
+  languagesEn?: boolean
+  interestsEn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["resume"]>
 
@@ -409,10 +481,14 @@ export type ResumeSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   experienceFr?: boolean
   educationFr?: boolean
   skillsFr?: boolean
+  languagesFr?: boolean
+  interestsFr?: boolean
   profileEn?: boolean
   experienceEn?: boolean
   educationEn?: boolean
   skillsEn?: boolean
+  languagesEn?: boolean
+  interestsEn?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["resume"]>
 
@@ -422,14 +498,18 @@ export type ResumeSelectScalar = {
   experienceFr?: boolean
   educationFr?: boolean
   skillsFr?: boolean
+  languagesFr?: boolean
+  interestsFr?: boolean
   profileEn?: boolean
   experienceEn?: boolean
   educationEn?: boolean
   skillsEn?: boolean
+  languagesEn?: boolean
+  interestsEn?: boolean
   updatedAt?: boolean
 }
 
-export type ResumeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileFr" | "experienceFr" | "educationFr" | "skillsFr" | "profileEn" | "experienceEn" | "educationEn" | "skillsEn" | "updatedAt", ExtArgs["result"]["resume"]>
+export type ResumeOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "profileFr" | "experienceFr" | "educationFr" | "skillsFr" | "languagesFr" | "interestsFr" | "profileEn" | "experienceEn" | "educationEn" | "skillsEn" | "languagesEn" | "interestsEn" | "updatedAt", ExtArgs["result"]["resume"]>
 
 export type $ResumePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Resume"
@@ -440,10 +520,14 @@ export type $ResumePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     experienceFr: runtime.JsonValue | null
     educationFr: runtime.JsonValue | null
     skillsFr: runtime.JsonValue | null
+    languagesFr: runtime.JsonValue | null
+    interestsFr: runtime.JsonValue | null
     profileEn: runtime.JsonValue | null
     experienceEn: runtime.JsonValue | null
     educationEn: runtime.JsonValue | null
     skillsEn: runtime.JsonValue | null
+    languagesEn: runtime.JsonValue | null
+    interestsEn: runtime.JsonValue | null
     updatedAt: Date
   }, ExtArgs["result"]["resume"]>
   composites: {}
@@ -873,10 +957,14 @@ export interface ResumeFieldRefs {
   readonly experienceFr: Prisma.FieldRef<"Resume", 'Json'>
   readonly educationFr: Prisma.FieldRef<"Resume", 'Json'>
   readonly skillsFr: Prisma.FieldRef<"Resume", 'Json'>
+  readonly languagesFr: Prisma.FieldRef<"Resume", 'Json'>
+  readonly interestsFr: Prisma.FieldRef<"Resume", 'Json'>
   readonly profileEn: Prisma.FieldRef<"Resume", 'Json'>
   readonly experienceEn: Prisma.FieldRef<"Resume", 'Json'>
   readonly educationEn: Prisma.FieldRef<"Resume", 'Json'>
   readonly skillsEn: Prisma.FieldRef<"Resume", 'Json'>
+  readonly languagesEn: Prisma.FieldRef<"Resume", 'Json'>
+  readonly interestsEn: Prisma.FieldRef<"Resume", 'Json'>
   readonly updatedAt: Prisma.FieldRef<"Resume", 'DateTime'>
 }
     

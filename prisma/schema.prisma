@@ -14,11 +14,15 @@ model Resume {
   experienceFr Json?
   educationFr  Json?
   skillsFr     Json?
+  languagesFr  Json?
+  interestsFr  Json?
 
   profileEn    Json?
   experienceEn Json?
   educationEn  Json?
   skillsEn     Json?
-
+  languagesEn  Json?
+  interestsEn  Json?
+  
   updatedAt    DateTime @default(now()) @updatedAt @db.Timestamp(3)
 }
