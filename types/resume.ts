@@ -8,6 +8,7 @@ export interface ProfileData {
     linkedin: string;
     github: string;
     portfolio: string;
+    photo?: string;
 }
 
 export interface ExperienceData {

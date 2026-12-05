@@ -1,5 +1,17 @@
 @import "tailwindcss";
 
+@theme inline {
+  --color-brand-50: #eef2ff;
+  --color-brand-500: #6366f1;
+  --color-brand-600: #4f46e5;
+  --color-brand-700: #4338ca;
+  --color-accent-500: #8b5cf6;
+}
+
+body {
+  @apply bg-slate-50 text-slate-900 antialiased;
+}
+
 :root {
   --background: #ffffff;
   --foreground: #171717;

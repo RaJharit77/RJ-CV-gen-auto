@@ -41,15 +41,12 @@ function LoginContent() {
 
     return (
         <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-4 py-10 dark:bg-[#080F1D]">
-
-            {/* Background decorations */}
             <div className="pointer-events-none absolute -left-40 -top-40 h-96 w-96 rounded-full bg-blue-500/10 blur-3xl" />
             <div className="pointer-events-none absolute -bottom-40 -right-40 h-96 w-96 rounded-full bg-indigo-500/10 blur-3xl" />
 
             <div className="relative grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/5 dark:border-slate-800 dark:bg-slate-950 lg:grid-cols-2">
 
-                {/* Left presentation */}
-                <section className="relative hidden min-h-[650px] flex-col justify-between overflow-hidden bg-[#0B1426] p-10 lg:flex xl:p-12">
+                <section className="relative hidden min-h-162.5 flex-col justify-between overflow-hidden bg-[#0B1426] p-10 lg:flex xl:p-12">
                     <div className="absolute -right-28 -top-20 h-96 w-96 rounded-full bg-blue-600/20 blur-3xl" />
                     <div className="absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-indigo-500/20 blur-3xl" />
 
@@ -89,7 +86,6 @@ function LoginContent() {
                             </p>
                         </div>
 
-                        {/* Preview card */}
                         <div className="mt-12 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-xl">
                             <div className="flex items-center justify-between">
                                 <div className="flex items-center gap-3">
@@ -131,8 +127,7 @@ function LoginContent() {
                     </div>
                 </section>
 
-                {/* Right login */}
-                <section className="flex min-h-[600px] flex-col justify-center p-7 sm:p-12 lg:p-10 xl:p-14">
+                <section className="flex min-h-150 flex-col justify-center p-7 sm:p-12 lg:p-10 xl:p-14">
                     <div className="mb-12 flex items-center gap-3 lg:hidden">
                         <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white">
                             <FileText className="h-5 w-5" />
@@ -225,7 +220,7 @@ function LoginContent() {
                                 <p className="text-xs leading-5 text-slate-500 dark:text-slate-400">
                                     Seul le compte GitHub autorisé par le
                                     propriétaire peut accéder à cet espace
-                                    d'administration.
+                                    d&apos;administration.
                                 </p>
                             </div>
                         </div>

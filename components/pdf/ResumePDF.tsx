@@ -4,6 +4,7 @@ import {
     Text,
     View,
     Link,
+    Image as PDFImage,
     StyleSheet,
 } from "@react-pdf/renderer";
 
@@ -15,14 +16,16 @@ interface ResumePDFProps {
 }
 
 const COLORS = {
-    navy: "#101B32",
-    primary: "#1D4ED8",
-    accent: "#3B82F6",
-    text: "#263449",
+    navy: "#0F172A",
+    indigo: "#4F46E5",
+    indigoLight: "#818CF8",
+    accent: "#6366F1",
+    text: "#1E293B",
     muted: "#64748B",
     light: "#F1F5F9",
     border: "#E2E8F0",
     white: "#FFFFFF",
+    photoBorder: "#818CF8",
 };
 
 const styles = StyleSheet.create({
@@ -41,10 +44,10 @@ const styles = StyleSheet.create({
     header: {
         backgroundColor: COLORS.navy,
         borderLeftWidth: 5,
-        borderLeftColor: COLORS.accent,
-        borderRadius: 5,
-        paddingVertical: 20,
-        paddingHorizontal: 19,
+        borderLeftColor: COLORS.indigo,
+        borderRadius: 6,
+        paddingVertical: 18,
+        paddingHorizontal: 18,
         marginBottom: 21,
     },
 
@@ -54,48 +57,63 @@ const styles = StyleSheet.create({
         alignItems: "flex-start",
     },
 
+    leftBlock: {
+        flexDirection: "row",
+        alignItems: "center",
+        flex: 1,
+        paddingRight: 12,
+    },
+
+    photo: {
+        width: 68,
+        height: 68,
+        borderRadius: 34,
+        borderWidth: 2,
+        borderColor: COLORS.photoBorder,
+        marginRight: 14,
+    },
+
     identity: {
         flex: 1,
-        paddingRight: 14,
     },
 
     eyebrow: {
-        color: "#93C5FD",
+        color: COLORS.indigoLight,
         fontSize: 7,
         fontWeight: "bold",
         letterSpacing: 2,
-        marginBottom: 8,
+        marginBottom: 6,
         textTransform: "uppercase",
     },
 
     name: {
         color: COLORS.white,
-        fontSize: 24,
+        fontSize: 22,
         lineHeight: 1.2,
         fontWeight: "bold",
-        marginBottom: 5,
+        marginBottom: 4,
     },
 
     jobTitle: {
-        color: "#93C5FD",
-        fontSize: 11,
+        color: COLORS.indigoLight,
+        fontSize: 10.5,
         fontWeight: "bold",
         lineHeight: 1.4,
     },
 
     contactColumn: {
-        width: 185,
-        paddingTop: 3,
+        width: 178,
+        paddingTop: 2,
     },
 
     contactLine: {
         flexDirection: "row",
-        marginBottom: 7,
+        marginBottom: 6,
         alignItems: "flex-start",
     },
 
     contactLabel: {
-        width: 47,
+        width: 46,
         color: "#94A3B8",
         fontSize: 6.5,
         fontWeight: "bold",
@@ -112,15 +130,16 @@ const styles = StyleSheet.create({
     },
 
     contactLink: {
-        color: "#93C5FD",
+        color: COLORS.indigoLight,
         textDecoration: "none",
         flex: 1,
         fontSize: 7.5,
         lineHeight: 1.4,
     },
 
+    /* ── Sections ───────────────────────────────────────── */
     section: {
-        marginBottom: 16,
+        marginBottom: 15,
     },
 
     sectionHeading: {
@@ -132,7 +151,7 @@ const styles = StyleSheet.create({
     sectionMarker: {
         width: 3,
         height: 13,
-        backgroundColor: COLORS.accent,
+        backgroundColor: COLORS.indigo,
         borderRadius: 2,
         marginRight: 8,
     },
@@ -152,6 +171,7 @@ const styles = StyleSheet.create({
         textAlign: "justify",
     },
 
+    /* ── Entries (experience, education) ────────────────── */
     entry: {
         marginBottom: 11,
         paddingLeft: 10,
@@ -176,7 +196,7 @@ const styles = StyleSheet.create({
     },
 
     entryPeriod: {
-        color: COLORS.accent,
+        color: COLORS.indigo,
         fontSize: 8,
         fontWeight: "bold",
         textAlign: "right",
@@ -184,7 +204,7 @@ const styles = StyleSheet.create({
     },
 
     entryCompany: {
-        color: COLORS.primary,
+        color: COLORS.indigo,
         fontSize: 8.5,
         fontWeight: "bold",
         marginBottom: 4,
@@ -202,7 +222,7 @@ const styles = StyleSheet.create({
 
     bulletDot: {
         width: 10,
-        color: COLORS.accent,
+        color: COLORS.indigo,
         fontSize: 9,
     },
 
@@ -213,6 +233,7 @@ const styles = StyleSheet.create({
         lineHeight: 1.45,
     },
 
+    /* ── Tags (skills) ──────────────────────────────────── */
     tagsContainer: {
         flexDirection: "row",
         flexWrap: "wrap",
@@ -232,6 +253,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
     },
 
+    /* ── Languages ──────────────────────────────────────── */
     languageContainer: {
         flexDirection: "row",
         flexWrap: "wrap",
@@ -248,7 +270,7 @@ const styles = StyleSheet.create({
         width: 4,
         height: 4,
         borderRadius: 2,
-        backgroundColor: COLORS.accent,
+        backgroundColor: COLORS.indigo,
         marginRight: 6,
     },
 
@@ -269,6 +291,7 @@ const styles = StyleSheet.create({
         lineHeight: 1.6,
     },
 
+    /* ── Footer ─────────────────────────────────────────── */
     footer: {
         position: "absolute",
         bottom: 20,
@@ -285,10 +308,14 @@ const styles = StyleSheet.create({
     },
 
     footerBrand: {
-        color: COLORS.primary,
+        color: COLORS.indigo,
         fontWeight: "bold",
     },
 });
+
+/* -------------------------------------------------------------------------- */
+/*                               TRANSLATIONS                                 */
+/* -------------------------------------------------------------------------- */
 
 const TRANSLATIONS = {
     fr: {
@@ -310,7 +337,6 @@ const TRANSLATIONS = {
         footer: "Document professionnel",
         emptyProfile: "Profil professionnel",
     },
-
     en: {
         eyebrow: "CURRICULUM VITAE",
         profile: "Professional Summary",
@@ -332,16 +358,15 @@ const TRANSLATIONS = {
     },
 } as const;
 
+/* -------------------------------------------------------------------------- */
+/*                                  HELPERS                                   */
+/* -------------------------------------------------------------------------- */
+
 function getSafeUrl(value?: string): string | null {
     if (!value?.trim()) return null;
-
     try {
         const url = new URL(value.trim());
-
-        if (url.protocol !== "https:" && url.protocol !== "http:") {
-            return null;
-        }
-
+        if (url.protocol !== "https:" && url.protocol !== "http:") return null;
         return url.toString();
     } catch {
         return null;
@@ -354,6 +379,16 @@ function formatUrl(value?: string): string {
         .replace(/^https?:\/\/(www\.)?/i, "")
         .replace(/\/$/, "");
 }
+
+function isValidImageSource(value?: string): value is string {
+    if (!value) return false;
+    if (value.startsWith("data:image/")) return true;
+    return getSafeUrl(value) !== null;
+}
+
+/* -------------------------------------------------------------------------- */
+/*                                 SUB-VIEWS                                  */
+/* -------------------------------------------------------------------------- */
 
 function Section({
     title,
@@ -368,29 +403,26 @@ function Section({
                 <View style={styles.sectionMarker} />
                 <Text style={styles.sectionTitle}>{title}</Text>
             </View>
-
             {children}
         </View>
     );
 }
 
+/* -------------------------------------------------------------------------- */
+/*                              MAIN COMPONENT                                */
+/* -------------------------------------------------------------------------- */
+
 export function ResumePDF({ data, lang }: ResumePDFProps) {
     const t = TRANSLATIONS[lang];
 
     const profile = lang === "fr" ? data.profileFr : data.profileEn;
-
     const experiences =
         (lang === "fr" ? data.experienceFr : data.experienceEn) ?? [];
-
     const education =
         (lang === "fr" ? data.educationFr : data.educationEn) ?? [];
-
-    const skills =
-        (lang === "fr" ? data.skillsFr : data.skillsEn) ?? [];
-
+    const skills = (lang === "fr" ? data.skillsFr : data.skillsEn) ?? [];
     const languages =
         (lang === "fr" ? data.languagesFr : data.languagesEn) ?? [];
-
     const interests =
         (lang === "fr" ? data.interestsFr : data.interestsEn) ?? [];
 
@@ -399,56 +431,59 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
             item.title?.trim() ||
             item.company?.trim() ||
             item.period?.toString().trim() ||
-            item.description?.some((description) => description?.trim()),
+            item.description?.some((d) => d?.trim())
     );
 
     const visibleEducation = education.filter(
         (item) =>
             item.degree?.trim() ||
             item.school?.trim() ||
-            item.year?.toString().trim(),
+            item.year?.toString().trim()
     );
 
-    const visibleSkills = skills.filter((skill) => skill?.trim());
-
+    const visibleSkills = skills.filter((s) => s?.trim());
     const visibleLanguages = languages.filter(
-        (item) => item.name?.trim() || item.level?.trim(),
+        (l) => l.name?.trim() || l.level?.trim()
     );
-
-    const visibleInterests = interests.filter((item) => item?.trim());
+    const visibleInterests = interests.filter((i) => i?.trim());
 
     const linkedinUrl = getSafeUrl(profile?.linkedin);
     const githubUrl = getSafeUrl(profile?.github);
     const portfolioUrl = getSafeUrl(profile?.portfolio);
 
     const displayName = profile?.name?.trim() || "Your Name";
+    const photoSrc = profile?.photo;
 
     return (
         <Document
-            title={`CV - ${displayName} - ${lang.toUpperCase()}`}
+            title={`${displayName} - CV (${lang.toUpperCase()})`}
             author={displayName}
             subject={profile?.title || t.emptyProfile}
-            creator="Resume Studio"
+            creator="Lumina CV"
             language={lang}
         >
             <Page size="A4" style={styles.page} wrap>
                 <View style={styles.header}>
                     <View style={styles.headerContent}>
-
-                        <View style={styles.identity}>
-                            <Text style={styles.eyebrow}>
-                                {t.eyebrow}
-                            </Text>
-
-                            <Text style={styles.name}>
-                                {displayName}
-                            </Text>
-
-                            {profile?.title && (
-                                <Text style={styles.jobTitle}>
-                                    {profile.title}
-                                </Text>
+                        <View style={styles.leftBlock}>
+                            {isValidImageSource(photoSrc) && (
+                                <PDFImage
+                                    src={photoSrc}
+                                    style={styles.photo}
+                                />
                             )}
+
+                            <View style={styles.identity}>
+                                <Text style={styles.eyebrow}>
+                                    {t.eyebrow}
+                                </Text>
+                                <Text style={styles.name}>{displayName}</Text>
+                                {profile?.title && (
+                                    <Text style={styles.jobTitle}>
+                                        {profile.title}
+                                    </Text>
+                                )}
+                            </View>
                         </View>
 
                         <View style={styles.contactColumn}>
@@ -490,7 +525,6 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                                     <Text style={styles.contactLabel}>
                                         {t.linkedin}
                                     </Text>
-
                                     {linkedinUrl ? (
                                         <Link
                                             src={linkedinUrl}
@@ -511,7 +545,6 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                                     <Text style={styles.contactLabel}>
                                         {t.github}
                                     </Text>
-
                                     {githubUrl ? (
                                         <Link
                                             src={githubUrl}
@@ -532,7 +565,6 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                                     <Text style={styles.contactLabel}>
                                         {t.portfolio}
                                     </Text>
-
                                     {portfolioUrl ? (
                                         <Link
                                             src={portfolioUrl}
@@ -551,6 +583,7 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </View>
                 </View>
 
+                {/* ── PROFILE ─────────────────────────────────── */}
                 {profile?.summary?.trim() && (
                     <Section title={t.profile}>
                         <Text style={styles.sectionDescription}>
@@ -559,18 +592,18 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
+                {/* ── EXPERIENCE ──────────────────────────────── */}
                 {visibleExperiences.length > 0 && (
                     <Section title={t.experience}>
                         {visibleExperiences.map((item, index) => (
                             <View
-                                key={item.id ?? `experience-${index}`}
+                                key={item.id ?? `exp-${index}`}
                                 style={styles.entry}
                             >
                                 <View style={styles.entryHeader}>
                                     <Text style={styles.entryTitle}>
                                         {item.title || ""}
                                     </Text>
-
                                     {item.period && (
                                         <Text style={styles.entryPeriod}>
                                             {item.period}
@@ -584,23 +617,25 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                                     </Text>
                                 )}
 
-                                {item.description?.filter(
-                                    (description) => description?.trim(),
-                                ).length ? (
+                                {item.description?.filter((d) => d?.trim())
+                                    .length ? (
                                     <View style={styles.bulletList}>
                                         {item.description
-                                            .filter((description) => description?.trim())
-                                            .map((description, descriptionIndex) => (
+                                            .filter((d) => d?.trim())
+                                            .map((desc, i) => (
                                                 <View
-                                                    key={`${item.id ?? index}-${descriptionIndex}`}
+                                                    key={`${item.id ?? index}-${i}`}
                                                     style={styles.bullet}
                                                 >
-                                                    <Text style={styles.bulletDot}>
+                                                    <Text
+                                                        style={styles.bulletDot}
+                                                    >
                                                         {"\u2022"}
                                                     </Text>
-
-                                                    <Text style={styles.bulletText}>
-                                                        {description}
+                                                    <Text
+                                                        style={styles.bulletText}
+                                                    >
+                                                        {desc}
                                                     </Text>
                                                 </View>
                                             ))}
@@ -611,25 +646,24 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
+                {/* ── EDUCATION ───────────────────────────────── */}
                 {visibleEducation.length > 0 && (
                     <Section title={t.education}>
                         {visibleEducation.map((item, index) => (
                             <View
-                                key={item.id ?? `education-${index}`}
+                                key={item.id ?? `edu-${index}`}
                                 style={styles.entry}
                             >
                                 <View style={styles.entryHeader}>
                                     <Text style={styles.entryTitle}>
                                         {item.degree || ""}
                                     </Text>
-
                                     {item.year && (
                                         <Text style={styles.entryPeriod}>
                                             {item.year}
                                         </Text>
                                     )}
                                 </View>
-
                                 {item.school && (
                                     <Text style={styles.entryCompany}>
                                         {item.school}
@@ -640,6 +674,7 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
+                {/* ── SKILLS ──────────────────────────────────── */}
                 {visibleSkills.length > 0 && (
                     <Section title={t.skills}>
                         <View style={styles.tagsContainer}>
@@ -655,23 +690,23 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
+                {/* ── LANGUAGES ───────────────────────────────── */}
                 {visibleLanguages.length > 0 && (
                     <Section title={t.languages}>
                         <View style={styles.languageContainer}>
                             {visibleLanguages.map((item, index) => (
                                 <View
-                                    key={item.id ?? `language-${index}`}
+                                    key={item.id ?? `lang-${index}`}
                                     style={styles.languageItem}
                                 >
                                     <View style={styles.languageDot} />
-
                                     <Text style={styles.languageName}>
                                         {item.name}
                                     </Text>
-
                                     {item.level && (
                                         <Text style={styles.languageLevel}>
-                                            {" — "}{item.level}
+                                            {" — "}
+                                            {item.level}
                                         </Text>
                                     )}
                                 </View>
@@ -680,6 +715,7 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
+                {/* ── INTERESTS ───────────────────────────────── */}
                 {visibleInterests.length > 0 && (
                     <Section title={t.interests}>
                         <Text style={styles.interestsText}>
@@ -688,22 +724,18 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
+                {/* ── FOOTER ──────────────────────────────────── */}
                 <View style={styles.footer} fixed>
-                    <Text style={styles.footerBrand}>
-                        {displayName}
-                    </Text>
-
+                    <Text style={styles.footerBrand}>{displayName}</Text>
                     <Text>
-                        {t.footer} · {lang.toUpperCase()}
+                        Lumina CV · {t.footer} · {lang.toUpperCase()}
                     </Text>
-
                     <Text
                         render={({ pageNumber, totalPages }) =>
                             `${t.page} ${pageNumber} ${t.of} ${totalPages}`
                         }
                     />
                 </View>
-
             </Page>
         </Document>
     );
