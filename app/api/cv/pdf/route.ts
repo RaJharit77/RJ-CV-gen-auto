@@ -11,7 +11,6 @@ export async function GET(request: NextRequest) {
 
         const lang = searchParams.get("lang") === "en" ? "en" : "fr";
 
-        // Récupérer les données du CV
         const resume = await prisma.resume.findFirst();
 
         if (!resume) {
@@ -21,7 +20,6 @@ export async function GET(request: NextRequest) {
             );
         }
 
-        // Générer le PDF
         const pdfDocument = createElement(ResumePDF, {
             data: resume as unknown as Parameters<typeof ResumePDF>[0]["data"],
             lang,
