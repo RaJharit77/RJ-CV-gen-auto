@@ -1,12 +1,26 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { DashboardContent } from "@/components/dashboard/DashboardContent";
+import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
+
+export const metadata: Metadata = {
+    title: "Tableau de bord",
+    description:
+        "Gérez votre CV bilingue, modifiez vos informations et exportez vos documents PDF A4.",
+    robots: {
+        index: false,
+        follow: false,
+        nocache: true,
+        googleBot: { index: false, follow: false },
+    },
+};
 
 export default function DashboardPage() {
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
             <DashboardHeader />
-            <Suspense fallback={<div className="p-10 text-center text-slate-400">Chargement…</div>}>
+            <Suspense fallback={<DashboardSkeleton />}>
                 <DashboardContent />
             </Suspense>
         </div>

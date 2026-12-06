@@ -1,7 +1,7 @@
-import { prisma } from "@/lib/prisma";
 import { connection } from "next/server";
 import { redirect } from "next/navigation";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 import { WelcomeBanner } from "@/components/dashboard/WelcomeBanner";
 import { ResumePreviewCard } from "@/components/dashboard/ResumePreviewCard";
 import ResumeForm from "@/components/pdf/ResumePDFForm";
@@ -14,18 +14,32 @@ export async function DashboardContent() {
     let resume = await prisma.resume.findFirst();
     if (!resume) resume = await prisma.resume.create({ data: {} });
 
-    const userName = session.user.name?.trim().split(/\s+/)[0] || "Utilisateur";
+    const userName =
+        session.user.name?.trim().split(/\s+/)[0] || "Utilisateur";
 
     return (
-        <main className="mx-auto w-full max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+        <main className="mx-auto w-full max-w-7xl space-y-4 px-3 py-5 sm:space-y-6 sm:px-6 sm:py-6 lg:space-y-8 lg:px-8 lg:py-8">
             <WelcomeBanner userName={userName} />
-            <section className="grid gap-5 md:grid-cols-2">
+
+            <section className="grid gap-3 sm:gap-4 md:grid-cols-2 lg:gap-5">
                 <ResumePreviewCard lang="fr" />
                 <ResumePreviewCard lang="en" />
             </section>
-            <section className="space-y-5">
-                <h2 className="text-xl font-bold text-slate-900 dark:text-white">Éditeur de contenu</h2>
-                <ResumeForm initialData={resume as unknown as Parameters<typeof ResumeForm>[0]["initialData"]} />
+
+            <section className="space-y-3 sm:space-y-4 lg:space-y-5">
+                <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                    <h2 className="text-base font-bold text-slate-900 sm:text-lg lg:text-xl dark:text-white">
+                        Éditeur de contenu
+                    </h2>
+                    <p className="text-[11px] text-slate-500 sm:text-xs lg:text-sm dark:text-slate-400">
+                        Modifiez les informations de vos deux CV.
+                    </p>
+                </div>
+                <ResumeForm
+                    initialData={
+                        resume as unknown as Parameters<typeof ResumeForm>[0]["initialData"]
+                    }
+                />
             </section>
         </main>
     );

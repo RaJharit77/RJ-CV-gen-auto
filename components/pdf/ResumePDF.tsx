@@ -31,9 +31,9 @@ const COLORS = {
 const styles = StyleSheet.create({
     page: {
         size: "A4",
-        paddingTop: 34,
+        paddingTop: 32,
         paddingBottom: 48,
-        paddingHorizontal: 38,
+        paddingHorizontal: 32,
         fontFamily: "Helvetica",
         fontSize: 9,
         color: COLORS.text,
@@ -46,9 +46,9 @@ const styles = StyleSheet.create({
         borderLeftWidth: 5,
         borderLeftColor: COLORS.indigo,
         borderRadius: 6,
-        paddingVertical: 18,
-        paddingHorizontal: 18,
-        marginBottom: 21,
+        paddingVertical: 16,
+        paddingHorizontal: 16,
+        marginBottom: 20,
     },
 
     headerContent: {
@@ -61,20 +61,25 @@ const styles = StyleSheet.create({
         flexDirection: "row",
         alignItems: "center",
         flex: 1,
+        flexShrink: 1,        
+        minWidth: 0,
         paddingRight: 12,
     },
 
     photo: {
-        width: 68,
-        height: 68,
-        borderRadius: 34,
+        width: 64,
+        height: 64,
+        borderRadius: 32,
         borderWidth: 2,
         borderColor: COLORS.photoBorder,
-        marginRight: 14,
+        marginRight: 12,
+        objectFit: "cover",
     },
 
     identity: {
         flex: 1,
+        flexShrink: 1,      
+        minWidth: 0,
     },
 
     eyebrow: {
@@ -82,47 +87,52 @@ const styles = StyleSheet.create({
         fontSize: 7,
         fontWeight: "bold",
         letterSpacing: 2,
-        marginBottom: 6,
+        marginBottom: 5,
         textTransform: "uppercase",
     },
 
     name: {
         color: COLORS.white,
         fontSize: 22,
-        lineHeight: 1.2,
+        lineHeight: 1.15,
         fontWeight: "bold",
         marginBottom: 4,
+        flexShrink: 1,
     },
 
     jobTitle: {
         color: COLORS.indigoLight,
-        fontSize: 10.5,
+        fontSize: 10,
         fontWeight: "bold",
-        lineHeight: 1.4,
+        lineHeight: 1.35,
+        flexShrink: 1,
     },
 
     contactColumn: {
-        width: 178,
+        width: 168,
+        flexShrink: 0,
         paddingTop: 2,
     },
 
     contactLine: {
         flexDirection: "row",
-        marginBottom: 6,
+        marginBottom: 5,
         alignItems: "flex-start",
     },
 
     contactLabel: {
-        width: 46,
+        width: 44,
         color: "#94A3B8",
         fontSize: 6.5,
         fontWeight: "bold",
         letterSpacing: 0.5,
         paddingTop: 1,
+        flexShrink: 0,
     },
 
     contactValue: {
         flex: 1,
+        flexShrink: 1,
         color: "#E2E8F0",
         fontSize: 7.5,
         textDecoration: "none",
@@ -130,27 +140,28 @@ const styles = StyleSheet.create({
     },
 
     contactLink: {
+        flex: 1,
+        flexShrink: 1,
         color: COLORS.indigoLight,
         textDecoration: "none",
-        flex: 1,
         fontSize: 7.5,
         lineHeight: 1.4,
     },
 
-    /* ── Sections ───────────────────────────────────────── */
     section: {
-        marginBottom: 15,
+        marginBottom: 14,
     },
 
     sectionHeading: {
         flexDirection: "row",
         alignItems: "center",
-        marginBottom: 9,
+        marginBottom: 8,
+        flexShrink: 0,
     },
 
     sectionMarker: {
         width: 3,
-        height: 13,
+        height: 12,
         backgroundColor: COLORS.indigo,
         borderRadius: 2,
         marginRight: 8,
@@ -162,6 +173,7 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
         letterSpacing: 0.8,
         textTransform: "uppercase",
+        flexShrink: 1,
     },
 
     sectionDescription: {
@@ -171,9 +183,8 @@ const styles = StyleSheet.create({
         textAlign: "justify",
     },
 
-    /* ── Entries (experience, education) ────────────────── */
     entry: {
-        marginBottom: 11,
+        marginBottom: 10,
         paddingLeft: 10,
         borderLeftWidth: 1,
         borderLeftColor: COLORS.border,
@@ -184,11 +195,13 @@ const styles = StyleSheet.create({
         justifyContent: "space-between",
         alignItems: "flex-start",
         marginBottom: 3,
+        gap: 8,
     },
 
     entryTitle: {
         flex: 1,
-        paddingRight: 8,
+        flexShrink: 1,
+        minWidth: 0,
         color: COLORS.navy,
         fontSize: 9.5,
         fontWeight: "bold",
@@ -196,11 +209,12 @@ const styles = StyleSheet.create({
     },
 
     entryPeriod: {
+        flexShrink: 0,
         color: COLORS.indigo,
         fontSize: 8,
         fontWeight: "bold",
         textAlign: "right",
-        maxWidth: 125,
+        maxWidth: 118,
     },
 
     entryCompany: {
@@ -211,7 +225,7 @@ const styles = StyleSheet.create({
     },
 
     bulletList: {
-        marginTop: 3,
+        marginTop: 2,
     },
 
     bullet: {
@@ -222,18 +236,19 @@ const styles = StyleSheet.create({
 
     bulletDot: {
         width: 10,
+        flexShrink: 0,
         color: COLORS.indigo,
         fontSize: 9,
     },
 
     bulletText: {
         flex: 1,
+        flexShrink: 1,
         color: COLORS.text,
         fontSize: 8.5,
         lineHeight: 1.45,
     },
 
-    /* ── Tags (skills) ──────────────────────────────────── */
     tagsContainer: {
         flexDirection: "row",
         flexWrap: "wrap",
@@ -251,9 +266,9 @@ const styles = StyleSheet.create({
         marginBottom: 5,
         fontSize: 8,
         fontWeight: "bold",
+        maxWidth: 170,
     },
 
-    /* ── Languages ──────────────────────────────────────── */
     languageContainer: {
         flexDirection: "row",
         flexWrap: "wrap",
@@ -272,6 +287,7 @@ const styles = StyleSheet.create({
         borderRadius: 2,
         backgroundColor: COLORS.indigo,
         marginRight: 6,
+        flexShrink: 0,
     },
 
     languageName: {
@@ -291,12 +307,11 @@ const styles = StyleSheet.create({
         lineHeight: 1.6,
     },
 
-    /* ── Footer ─────────────────────────────────────────── */
     footer: {
         position: "absolute",
         bottom: 20,
-        left: 38,
-        right: 38,
+        left: 32,
+        right: 32,
         paddingTop: 7,
         borderTopWidth: 1,
         borderTopColor: COLORS.border,
@@ -312,10 +327,6 @@ const styles = StyleSheet.create({
         fontWeight: "bold",
     },
 });
-
-/* -------------------------------------------------------------------------- */
-/*                               TRANSLATIONS                                 */
-/* -------------------------------------------------------------------------- */
 
 const TRANSLATIONS = {
     fr: {
@@ -358,10 +369,6 @@ const TRANSLATIONS = {
     },
 } as const;
 
-/* -------------------------------------------------------------------------- */
-/*                                  HELPERS                                   */
-/* -------------------------------------------------------------------------- */
-
 function getSafeUrl(value?: string): string | null {
     if (!value?.trim()) return null;
     try {
@@ -373,11 +380,41 @@ function getSafeUrl(value?: string): string | null {
     }
 }
 
-function formatUrl(value?: string): string {
-    return (value ?? "")
+function formatUrl(value?: string, maxLen = 24): string {
+    const formatted = (value ?? "")
         .trim()
         .replace(/^https?:\/\/(www\.)?/i, "")
         .replace(/\/$/, "");
+
+    if (formatted.length > maxLen) {
+        return formatted.slice(0, maxLen - 1) + "…";
+    }
+    return formatted;
+}
+
+function truncateText(value: string | undefined, maxLen: number): string {
+    if (!value) return "";
+    const trimmed = value.trim();
+    if (trimmed.length <= maxLen) return trimmed;
+
+    if (trimmed.includes("@")) {
+        const [local, domain] = trimmed.split("@");
+        const available = maxLen - domain.length - 2; // -2 pour @ et …
+        if (available >= 3) {
+            return `${local.slice(0, available)}…@${domain}`;
+        }
+    }
+
+    return trimmed.slice(0, maxLen - 1) + "…";
+}
+
+function getNameFontSize(name: string): number {
+    const len = name.length;
+    if (len > 40) return 15;
+    if (len > 30) return 17;
+    if (len > 24) return 19;
+    if (len > 18) return 21;
+    return 23;
 }
 
 function isValidImageSource(value?: string): value is string {
@@ -385,10 +422,6 @@ function isValidImageSource(value?: string): value is string {
     if (value.startsWith("data:image/")) return true;
     return getSafeUrl(value) !== null;
 }
-
-/* -------------------------------------------------------------------------- */
-/*                                 SUB-VIEWS                                  */
-/* -------------------------------------------------------------------------- */
 
 function Section({
     title,
@@ -407,10 +440,6 @@ function Section({
         </View>
     );
 }
-
-/* -------------------------------------------------------------------------- */
-/*                              MAIN COMPONENT                                */
-/* -------------------------------------------------------------------------- */
 
 export function ResumePDF({ data, lang }: ResumePDFProps) {
     const t = TRANSLATIONS[lang];
@@ -451,7 +480,18 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
     const githubUrl = getSafeUrl(profile?.github);
     const portfolioUrl = getSafeUrl(profile?.portfolio);
 
+    const hasContacts = Boolean(
+        profile?.email ||
+        profile?.phone ||
+        profile?.address ||
+        profile?.linkedin ||
+        profile?.github ||
+        profile?.portfolio
+    );
+
     const displayName = profile?.name?.trim() || "Your Name";
+    const nameFontSize = getNameFontSize(displayName);
+
     const photoSrc = profile?.photo;
 
     return (
@@ -463,7 +503,7 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
             language={lang}
         >
             <Page size="A4" style={styles.page} wrap>
-                <View style={styles.header}>
+                <View style={styles.header} wrap={false}>
                     <View style={styles.headerContent}>
                         <View style={styles.leftBlock}>
                             {isValidImageSource(photoSrc) && (
@@ -477,7 +517,14 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                                 <Text style={styles.eyebrow}>
                                     {t.eyebrow}
                                 </Text>
-                                <Text style={styles.name}>{displayName}</Text>
+                                <Text
+                                    style={[
+                                        styles.name,
+                                        { fontSize: nameFontSize },
+                                    ]}
+                                >
+                                    {displayName}
+                                </Text>
                                 {profile?.title && (
                                     <Text style={styles.jobTitle}>
                                         {profile.title}
@@ -486,104 +533,105 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                             </View>
                         </View>
 
-                        <View style={styles.contactColumn}>
-                            {profile?.email && (
-                                <View style={styles.contactLine}>
-                                    <Text style={styles.contactLabel}>
-                                        {t.email}
-                                    </Text>
-                                    <Text style={styles.contactValue}>
-                                        {profile.email}
-                                    </Text>
-                                </View>
-                            )}
-
-                            {profile?.phone && (
-                                <View style={styles.contactLine}>
-                                    <Text style={styles.contactLabel}>
-                                        {t.phone}
-                                    </Text>
-                                    <Text style={styles.contactValue}>
-                                        {profile.phone}
-                                    </Text>
-                                </View>
-                            )}
-
-                            {profile?.address && (
-                                <View style={styles.contactLine}>
-                                    <Text style={styles.contactLabel}>
-                                        {t.address}
-                                    </Text>
-                                    <Text style={styles.contactValue}>
-                                        {profile.address}
-                                    </Text>
-                                </View>
-                            )}
-
-                            {profile?.linkedin && (
-                                <View style={styles.contactLine}>
-                                    <Text style={styles.contactLabel}>
-                                        {t.linkedin}
-                                    </Text>
-                                    {linkedinUrl ? (
-                                        <Link
-                                            src={linkedinUrl}
-                                            style={styles.contactLink}
-                                        >
-                                            {formatUrl(profile.linkedin)}
-                                        </Link>
-                                    ) : (
-                                        <Text style={styles.contactValue}>
-                                            {profile.linkedin}
+                        {hasContacts && (
+                            <View style={styles.contactColumn}>
+                                {profile?.email && (
+                                    <View style={styles.contactLine}>
+                                        <Text style={styles.contactLabel}>
+                                            {t.email}
                                         </Text>
-                                    )}
-                                </View>
-                            )}
-
-                            {profile?.github && (
-                                <View style={styles.contactLine}>
-                                    <Text style={styles.contactLabel}>
-                                        {t.github}
-                                    </Text>
-                                    {githubUrl ? (
-                                        <Link
-                                            src={githubUrl}
-                                            style={styles.contactLink}
-                                        >
-                                            {formatUrl(profile.github)}
-                                        </Link>
-                                    ) : (
                                         <Text style={styles.contactValue}>
-                                            {profile.github}
+                                            {truncateText(profile.email, 26)}
                                         </Text>
-                                    )}
-                                </View>
-                            )}
+                                    </View>
+                                )}
 
-                            {profile?.portfolio && (
-                                <View style={styles.contactLine}>
-                                    <Text style={styles.contactLabel}>
-                                        {t.portfolio}
-                                    </Text>
-                                    {portfolioUrl ? (
-                                        <Link
-                                            src={portfolioUrl}
-                                            style={styles.contactLink}
-                                        >
-                                            {formatUrl(profile.portfolio)}
-                                        </Link>
-                                    ) : (
-                                        <Text style={styles.contactValue}>
-                                            {profile.portfolio}
+                                {profile?.phone && (
+                                    <View style={styles.contactLine}>
+                                        <Text style={styles.contactLabel}>
+                                            {t.phone}
                                         </Text>
-                                    )}
-                                </View>
-                            )}
-                        </View>
+                                        <Text style={styles.contactValue}>
+                                            {profile.phone}
+                                        </Text>
+                                    </View>
+                                )}
+
+                                {profile?.address && (
+                                    <View style={styles.contactLine}>
+                                        <Text style={styles.contactLabel}>
+                                            {t.address}
+                                        </Text>
+                                        <Text style={styles.contactValue}>
+                                            {profile.address}
+                                        </Text>
+                                    </View>
+                                )}
+
+                                {profile?.linkedin && (
+                                    <View style={styles.contactLine}>
+                                        <Text style={styles.contactLabel}>
+                                            {t.linkedin}
+                                        </Text>
+                                        {linkedinUrl ? (
+                                            <Link
+                                                src={linkedinUrl}
+                                                style={styles.contactLink}
+                                            >
+                                                {formatUrl(profile.linkedin)}
+                                            </Link>
+                                        ) : (
+                                            <Text style={styles.contactValue}>
+                                                {formatUrl(profile.linkedin)}
+                                            </Text>
+                                        )}
+                                    </View>
+                                )}
+
+                                {profile?.github && (
+                                    <View style={styles.contactLine}>
+                                        <Text style={styles.contactLabel}>
+                                            {t.github}
+                                        </Text>
+                                        {githubUrl ? (
+                                            <Link
+                                                src={githubUrl}
+                                                style={styles.contactLink}
+                                            >
+                                                {formatUrl(profile.github)}
+                                            </Link>
+                                        ) : (
+                                            <Text style={styles.contactValue}>
+                                                {formatUrl(profile.github)}
+                                            </Text>
+                                        )}
+                                    </View>
+                                )}
+
+                                {profile?.portfolio && (
+                                    <View style={styles.contactLine}>
+                                        <Text style={styles.contactLabel}>
+                                            {t.portfolio}
+                                        </Text>
+                                        {portfolioUrl ? (
+                                            <Link
+                                                src={portfolioUrl}
+                                                style={styles.contactLink}
+                                            >
+                                                {formatUrl(profile.portfolio)}
+                                            </Link>
+                                        ) : (
+                                            <Text style={styles.contactValue}>
+                                                {formatUrl(profile.portfolio)}
+                                            </Text>
+                                        )}
+                                    </View>
+                                )}
+                            </View>
+                        )}
                     </View>
                 </View>
 
-                {/* ── PROFILE ─────────────────────────────────── */}
                 {profile?.summary?.trim() && (
                     <Section title={t.profile}>
                         <Text style={styles.sectionDescription}>
@@ -592,13 +640,13 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
-                {/* ── EXPERIENCE ──────────────────────────────── */}
                 {visibleExperiences.length > 0 && (
                     <Section title={t.experience}>
                         {visibleExperiences.map((item, index) => (
                             <View
                                 key={item.id ?? `exp-${index}`}
                                 style={styles.entry}
+                                wrap={false}
                             >
                                 <View style={styles.entryHeader}>
                                     <Text style={styles.entryTitle}>
@@ -646,13 +694,13 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
-                {/* ── EDUCATION ───────────────────────────────── */}
                 {visibleEducation.length > 0 && (
                     <Section title={t.education}>
                         {visibleEducation.map((item, index) => (
                             <View
                                 key={item.id ?? `edu-${index}`}
                                 style={styles.entry}
+                                wrap={false}
                             >
                                 <View style={styles.entryHeader}>
                                     <Text style={styles.entryTitle}>
@@ -674,7 +722,6 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
-                {/* ── SKILLS ──────────────────────────────────── */}
                 {visibleSkills.length > 0 && (
                     <Section title={t.skills}>
                         <View style={styles.tagsContainer}>
@@ -690,7 +737,6 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
-                {/* ── LANGUAGES ───────────────────────────────── */}
                 {visibleLanguages.length > 0 && (
                     <Section title={t.languages}>
                         <View style={styles.languageContainer}>
@@ -698,6 +744,7 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                                 <View
                                     key={item.id ?? `lang-${index}`}
                                     style={styles.languageItem}
+                                    wrap={false}
                                 >
                                     <View style={styles.languageDot} />
                                     <Text style={styles.languageName}>
@@ -715,7 +762,6 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
-                {/* ── INTERESTS ───────────────────────────────── */}
                 {visibleInterests.length > 0 && (
                     <Section title={t.interests}>
                         <Text style={styles.interestsText}>
@@ -724,7 +770,6 @@ export function ResumePDF({ data, lang }: ResumePDFProps) {
                     </Section>
                 )}
 
-                {/* ── FOOTER ──────────────────────────────────── */}
                 <View style={styles.footer} fixed>
                     <Text style={styles.footerBrand}>{displayName}</Text>
                     <Text>

@@ -1,9 +1,8 @@
-// components/pdf/ResumePDFForm.tsx
 "use client";
 
 import {
-    useState,
     useRef,
+    useState,
     type ElementType,
     type ReactNode,
 } from "react";
@@ -17,6 +16,7 @@ import {
     type UseFormWatch,
 } from "react-hook-form";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { updateResume, translateFromFrench } from "@/app/dashboard/actions";
 import {
@@ -24,7 +24,10 @@ import {
     type ResumeFormInitialData,
     type ResumeFormValues,
 } from "@/types/resume";
-
+import {
+    openGoogleDrivePicker,
+    convertGoogleDriveUrl,
+} from "@/lib/google-drive";
 import {
     UserRound,
     BriefcaseBusiness,
@@ -51,19 +54,11 @@ import {
     ImageIcon,
     X,
     Sparkles,
+    Link2,
 } from "lucide-react";
-import Image from "next/image";
-
-/* -------------------------------------------------------------------------- */
-/*                                   TYPES                                    */
-/* -------------------------------------------------------------------------- */
 
 type Language = "fr" | "en";
 type FeedbackStatus = "success" | "error" | null;
-
-/* -------------------------------------------------------------------------- */
-/*                               TRANSLATIONS                                 */
-/* -------------------------------------------------------------------------- */
 
 const translations = {
     fr: {
@@ -131,13 +126,18 @@ const translations = {
         photoTitle: "Photo de profil",
         photoLocal: "Depuis l'ordinateur",
         photoDrive: "Depuis Google Drive",
+        photoDriveLoading: "Ouverture…",
         photoRemove: "Retirer",
         photoHint: "Carré recommandé · Max 2 Mo · Apparaîtra dans le PDF.",
-        drivePlaceholder: "https://drive.google.com/file/d/.../view",
-        driveOk: "OK",
+        photoUrlToggle: "Coller une URL Drive",
+        photoUrlHide: "Masquer l'URL",
+        photoUrlPlaceholder: "https://drive.google.com/file/d/.../view",
+        photoUrlOk: "OK",
         driveError: "URL Google Drive invalide.",
+        drivePickerError: "Impossible d'ouvrir Google Drive.",
         photoTypeError: "Veuillez sélectionner une image.",
         photoSizeError: "Image trop lourde (max 2 Mo).",
+        photoReadError: "Impossible de lire l'image.",
     },
     en: {
         profile: "Personal Information",
@@ -201,35 +201,32 @@ const translations = {
         photoTitle: "Profile photo",
         photoLocal: "From your computer",
         photoDrive: "From Google Drive",
+        photoDriveLoading: "Opening…",
         photoRemove: "Remove",
         photoHint: "Square recommended · Max 2 MB · Will appear in the PDF.",
-        drivePlaceholder: "https://drive.google.com/file/d/.../view",
-        driveOk: "OK",
+        photoUrlToggle: "Paste Drive URL",
+        photoUrlHide: "Hide URL",
+        photoUrlPlaceholder: "https://drive.google.com/file/d/.../view",
+        photoUrlOk: "OK",
         driveError: "Invalid Google Drive URL.",
+        drivePickerError: "Could not open Google Drive.",
         photoTypeError: "Please select an image.",
         photoSizeError: "Image too large (max 2 MB).",
+        photoReadError: "Could not read image.",
     },
 } as const;
 
-/* -------------------------------------------------------------------------- */
-/*                              STYLE TOKENS                                  */
-/* -------------------------------------------------------------------------- */
-
 const inputClass =
-    "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-600 dark:hover:border-slate-600";
+    "w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-900 outline-none transition-all placeholder:text-slate-400 hover:border-slate-300 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/10 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:py-3 dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-600 dark:hover:border-slate-600";
 
 const labelClass =
-    "mb-2 flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300";
+    "mb-1.5 flex items-center gap-2 text-[11px] font-semibold text-slate-700 sm:mb-2 sm:text-xs dark:text-slate-300";
 
 const secondaryButtonClass =
-    "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-xs font-semibold text-slate-600 transition-all hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800";
+    "inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-3 py-2.5 text-[11px] font-semibold text-slate-600 transition-all hover:border-slate-300 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:px-4 sm:py-3 sm:text-xs dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800";
 
 const addButtonClass =
-    "mt-5 inline-flex items-center gap-2 rounded-xl border border-dashed border-indigo-300 px-4 py-3 text-xs font-semibold text-indigo-600 transition-all hover:border-indigo-500 hover:bg-indigo-50 dark:border-indigo-500/30 dark:text-indigo-400 dark:hover:bg-indigo-500/10";
-
-/* -------------------------------------------------------------------------- */
-/*                              HELPERS UI                                    */
-/* -------------------------------------------------------------------------- */
+    "mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-indigo-300 px-3 py-2.5 text-[11px] font-semibold text-indigo-600 transition-all hover:border-indigo-500 hover:bg-indigo-50 sm:mt-5 sm:w-auto sm:px-4 sm:py-3 sm:text-xs dark:border-indigo-500/30 dark:text-indigo-400 dark:hover:bg-indigo-500/10";
 
 interface FieldProps {
     label: string;
@@ -249,36 +246,34 @@ function Field({ label, icon: Icon, children }: FieldProps) {
     );
 }
 
-interface SectionHeadingProps {
-    icon: ElementType;
-    title: string;
-    description: string;
-    count?: number;
-}
-
 function SectionHeading({
     icon: Icon,
     title,
     description,
     count,
-}: SectionHeadingProps) {
+}: {
+    icon: ElementType;
+    title: string;
+    description: string;
+    count?: number;
+}) {
     return (
-        <div className="mb-6 flex items-start justify-between gap-3">
-            <div className="flex min-w-0 items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-                    <Icon className="h-5 w-5" />
+        <div className="mb-5 flex items-start justify-between gap-2 sm:mb-6 sm:gap-3">
+            <div className="flex min-w-0 items-start gap-2 sm:gap-3">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 sm:h-10 sm:w-10 dark:bg-indigo-500/10 dark:text-indigo-400">
+                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                 </div>
                 <div className="min-w-0">
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                    <h3 className="text-[13px] font-bold text-slate-900 sm:text-sm dark:text-white">
                         {title}
                     </h3>
-                    <p className="mt-1 text-xs leading-5 text-slate-500 dark:text-slate-400">
+                    <p className="mt-0.5 text-[11px] leading-5 text-slate-500 sm:mt-1 sm:text-xs dark:text-slate-400">
                         {description}
                     </p>
                 </div>
             </div>
             {count !== undefined && (
-                <span className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                <span className="shrink-0 rounded-lg bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600 sm:px-2.5 sm:py-1 sm:text-xs dark:bg-slate-800 dark:text-slate-300">
                     {count}
                 </span>
             )}
@@ -288,7 +283,7 @@ function SectionHeading({
 
 function EditorCard({ children }: { children: ReactNode }) {
     return (
-        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition-colors sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-colors sm:p-5 lg:p-6 dark:border-slate-800 dark:bg-slate-900">
             {children}
         </section>
     );
@@ -296,43 +291,12 @@ function EditorCard({ children }: { children: ReactNode }) {
 
 function EmptyState({ text }: { text: string }) {
     return (
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 px-4 py-8 text-center dark:border-slate-700">
-            <FileText className="mb-3 h-7 w-7 text-slate-300 dark:text-slate-600" />
-            <p className="text-xs text-slate-400">{text}</p>
+        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center sm:py-8 dark:border-slate-700">
+            <FileText className="mb-2 h-6 w-6 text-slate-300 sm:mb-3 sm:h-7 sm:w-7 dark:text-slate-600" />
+            <p className="text-[11px] text-slate-400 sm:text-xs">{text}</p>
         </div>
     );
 }
-
-/* -------------------------------------------------------------------------- */
-/*                            GOOGLE DRIVE URL                                */
-/* -------------------------------------------------------------------------- */
-
-function convertGoogleDriveUrl(url: string): string | null {
-    const trimmed = url.trim();
-    if (!trimmed) return null;
-
-    const m1 = trimmed.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-    if (m1) return `https://lh3.googleusercontent.com/d/${m1[1]}`;
-
-    const m2 = trimmed.match(
-        /drive\.google\.com\/(?:open|uc)\?(?:[^&]*&)*id=([a-zA-Z0-9_-]+)/
-    );
-    if (m2) return `https://lh3.googleusercontent.com/d/${m2[1]}`;
-
-    if (
-        /^https:\/\/lh3\.googleusercontent\.com\/d\/[a-zA-Z0-9_-]+/.test(
-            trimmed
-        )
-    ) {
-        return trimmed;
-    }
-
-    return null;
-}
-
-/* -------------------------------------------------------------------------- */
-/*                              PHOTO UPLOADER                                */
-/* -------------------------------------------------------------------------- */
 
 interface PhotoUploaderProps {
     value?: string;
@@ -341,20 +305,26 @@ interface PhotoUploaderProps {
         title: string;
         local: string;
         drive: string;
+        driveLoading: string;
         remove: string;
         hint: string;
+        urlToggle: string;
+        urlHide: string;
         placeholder: string;
         ok: string;
-        error: string;
+        driveError: string;
+        drivePickerError: string;
         typeError: string;
         sizeError: string;
+        readError: string;
     };
 }
 
 function PhotoUploader({ value, onChange, labels }: PhotoUploaderProps) {
     const inputRef = useRef<HTMLInputElement>(null);
-    const [driveMode, setDriveMode] = useState(false);
-    const [driveUrl, setDriveUrl] = useState("");
+    const [showUrlInput, setShowUrlInput] = useState(false);
+    const [urlValue, setUrlValue] = useState("");
+    const [isLoadingDrive, setIsLoadingDrive] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const handleLocalFile = (file: File) => {
@@ -369,95 +339,136 @@ function PhotoUploader({ value, onChange, labels }: PhotoUploaderProps) {
         }
         const reader = new FileReader();
         reader.onload = () => onChange(reader.result as string);
-        reader.onerror = () => setError(labels.error);
+        reader.onerror = () => setError(labels.readError);
         reader.readAsDataURL(file);
     };
 
-    const handleDriveUrl = () => {
+    const handleDrivePicker = async () => {
         setError(null);
-        const converted = convertGoogleDriveUrl(driveUrl);
+        setIsLoadingDrive(true);
+        try {
+            const url = await openGoogleDrivePicker();
+            if (url) onChange(url);
+        } catch (err) {
+            console.error(err);
+            setError(
+                err instanceof Error ? err.message : labels.drivePickerError
+            );
+        } finally {
+            setIsLoadingDrive(false);
+        }
+    };
+
+    const applyManualUrl = () => {
+        setError(null);
+        const converted = convertGoogleDriveUrl(urlValue);
         if (!converted) {
-            setError(labels.error);
+            setError(labels.driveError);
             return;
         }
         onChange(converted);
-        setDriveUrl("");
-        setDriveMode(false);
+        setUrlValue("");
+        setShowUrlInput(false);
     };
 
     return (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-4 dark:border-slate-800 dark:bg-slate-900/30">
+        <div className="rounded-2xl border border-slate-200 bg-slate-50/50 p-3 sm:p-4 dark:border-slate-800 dark:bg-slate-900/30">
             <div className={labelClass}>
                 <ImageIcon className="h-3.5 w-3.5 text-slate-400" />
                 <span>{labels.title}</span>
             </div>
 
-            <div className="flex items-start gap-4">
-                <div className="relative flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:gap-4">
+                {/* Aperçu */}
+                <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-white sm:h-20 sm:w-20 dark:border-slate-700 dark:bg-slate-900">
                     {value ? (
                         <>
                             <Image
                                 src={value}
-                                alt="Preview"
-                                className="h-full w-full object-cover"
+                                alt={labels.title}
+                                fill
+                                unoptimized
+                                sizes="80px"
+                                className="object-cover"
                             />
                             <button
                                 type="button"
                                 onClick={() => onChange("")}
-                                className="absolute right-0 top-0 rounded-bl-lg bg-red-500 p-0.5 text-white"
+                                className="absolute right-0 top-0 rounded-bl-lg bg-red-500 p-0.5 text-white hover:bg-red-600"
                                 aria-label={labels.remove}
                             >
                                 <X className="h-3 w-3" />
                             </button>
                         </>
                     ) : (
-                        <ImageIcon className="h-8 w-8 text-slate-300 dark:text-slate-600" />
+                        <ImageIcon className="absolute inset-0 m-auto h-6 w-6 text-slate-300 sm:h-8 sm:w-8 dark:text-slate-600" />
                     )}
                 </div>
 
                 <div className="flex-1 space-y-2">
-                    <div className="flex flex-wrap gap-2">
+                    <div className="flex flex-wrap gap-1.5 sm:gap-2">
                         <button
                             type="button"
                             onClick={() => inputRef.current?.click()}
-                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 sm:gap-2 sm:px-3 sm:py-2 sm:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                         >
-                            <Upload className="h-3.5 w-3.5" />
-                            {labels.local}
+                            <Upload className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                            <span className="hidden xs:inline sm:inline">{labels.local}</span>
+                            <span className="xs:hidden sm:hidden">Local</span>
                         </button>
 
                         <button
                             type="button"
-                            onClick={() => setDriveMode((v) => !v)}
-                            className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+                            onClick={handleDrivePicker}
+                            disabled={isLoadingDrive}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 sm:gap-2 sm:px-3 sm:py-2 sm:text-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
                         >
-                            <ImageIcon className="h-3.5 w-3.5" />
-                            {labels.drive}
+                            {isLoadingDrive ? (
+                                <Loader2 className="h-3 w-3 animate-spin sm:h-3.5 sm:w-3.5" />
+                            ) : (
+                                <ImageIcon className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                            )}
+                            {isLoadingDrive ? labels.driveLoading : labels.drive}
+                        </button>
+
+                        <button
+                            type="button"
+                            onClick={() => setShowUrlInput((v) => !v)}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-slate-200 bg-transparent px-2.5 py-1.5 text-[10px] font-medium text-slate-500 hover:bg-slate-50 sm:px-3 sm:py-2 sm:text-[11px] dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800"
+                        >
+                            <Link2 className="h-3 w-3" />
+                            {showUrlInput ? labels.urlHide : labels.urlToggle}
                         </button>
                     </div>
 
-                    {driveMode && (
+                    {showUrlInput && (
                         <div className="flex gap-2">
                             <input
                                 type="url"
-                                value={driveUrl}
-                                onChange={(e) => setDriveUrl(e.target.value)}
+                                value={urlValue}
+                                onChange={(e) => setUrlValue(e.target.value)}
+                                onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                        e.preventDefault();
+                                        applyManualUrl();
+                                    }
+                                }}
                                 placeholder={labels.placeholder}
-                                className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900"
+                                className="flex-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] sm:px-3 sm:py-2 sm:text-xs dark:border-slate-700 dark:bg-slate-900"
                             />
                             <button
                                 type="button"
-                                onClick={handleDriveUrl}
-                                className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                                onClick={applyManualUrl}
+                                className="rounded-lg bg-indigo-600 px-2.5 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-700 sm:px-3 sm:py-2 sm:text-xs"
                             >
                                 {labels.ok}
                             </button>
                         </div>
                     )}
 
-                    {error && <p className="text-xs text-red-500">{error}</p>}
+                    {error && <p className="text-[11px] text-red-500">{error}</p>}
 
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[10px] text-slate-400 sm:text-[11px]">
                         {labels.hint}
                     </p>
                 </div>
@@ -477,10 +488,6 @@ function PhotoUploader({ value, onChange, labels }: PhotoUploaderProps) {
         </div>
     );
 }
-
-/* -------------------------------------------------------------------------- */
-/*                              SECTION FIELDS                                */
-/* -------------------------------------------------------------------------- */
 
 function ProfileFields({
     lang,
@@ -504,7 +511,7 @@ function ProfileFields({
                 description={t.profileDescription}
             />
 
-            <div className="mb-6">
+            <div className="mb-5 sm:mb-6">
                 <PhotoUploader
                     value={photo}
                     onChange={(dataUrl) =>
@@ -516,18 +523,23 @@ function ProfileFields({
                         title: t.photoTitle,
                         local: t.photoLocal,
                         drive: t.photoDrive,
+                        driveLoading: t.photoDriveLoading,
                         remove: t.photoRemove,
                         hint: t.photoHint,
-                        placeholder: t.drivePlaceholder,
-                        ok: t.driveOk,
-                        error: t.driveError,
+                        urlToggle: t.photoUrlToggle,
+                        urlHide: t.photoUrlHide,
+                        placeholder: t.photoUrlPlaceholder,
+                        ok: t.photoUrlOk,
+                        driveError: t.driveError,
+                        drivePickerError: t.drivePickerError,
                         typeError: t.photoTypeError,
                         sizeError: t.photoSizeError,
+                        readError: t.photoReadError,
                     }}
                 />
             </div>
 
-            <div className="grid gap-5 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 sm:gap-5">
                 <Field label={t.name} icon={UserRound}>
                     <input
                         {...register(`${lang}.profile.name`)}
@@ -654,41 +666,37 @@ function ExperienceFields({
                 count={fields.length}
             />
 
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
                 {fields.length === 0 && <EmptyState text={t.empty} />}
 
                 {fields.map((field, index) => (
                     <div
                         key={field.fieldId}
-                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
+                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4 dark:border-slate-800 dark:bg-slate-950/50"
                     >
-                        <div className="mb-5 flex items-center justify-between gap-3">
+                        <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5 sm:gap-3">
                             <div className="flex items-center gap-2">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400">
+                                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 text-[11px] font-bold text-indigo-700 sm:h-7 sm:w-7 sm:text-xs dark:bg-indigo-500/10 dark:text-indigo-400">
                                     {index + 1}
                                 </span>
-                                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                <span className="text-[11px] font-bold text-slate-700 sm:text-xs dark:text-slate-300">
                                     {t.experience} {index + 1}
                                 </span>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => remove(index)}
-                                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-medium text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-500/10"
+                                className="inline-flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-medium text-red-500 transition-colors hover:bg-red-50 sm:gap-1.5 sm:px-2.5 sm:py-2 sm:text-xs dark:hover:bg-red-500/10"
                             >
-                                <Trash2 className="h-3.5 w-3.5" />
-                                <span className="hidden sm:inline">
-                                    {t.remove}
-                                </span>
+                                <Trash2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
+                                <span className="hidden sm:inline">{t.remove}</span>
                             </button>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                             <Field label={t.experienceTitle}>
                                 <input
-                                    {...register(
-                                        `${name}.${index}.title` as const
-                                    )}
+                                    {...register(`${name}.${index}.title` as const)}
                                     className={inputClass}
                                     placeholder={t.experienceTitle}
                                 />
@@ -696,9 +704,7 @@ function ExperienceFields({
 
                             <Field label={t.company}>
                                 <input
-                                    {...register(
-                                        `${name}.${index}.company` as const
-                                    )}
+                                    {...register(`${name}.${index}.company` as const)}
                                     className={inputClass}
                                     placeholder={t.company}
                                 />
@@ -707,9 +713,7 @@ function ExperienceFields({
                             <div className="sm:col-span-2">
                                 <Field label={t.period} icon={CalendarDays}>
                                     <input
-                                        {...register(
-                                            `${name}.${index}.period` as const
-                                        )}
+                                        {...register(`${name}.${index}.period` as const)}
                                         className={inputClass}
                                         placeholder="2025 – 2026"
                                     />
@@ -721,18 +725,12 @@ function ExperienceFields({
                                     <Controller
                                         control={control}
                                         name={`${name}.${index}.description` as const}
-                                        render={({
-                                            field: controllerField,
-                                        }) => (
+                                        render={({ field: controllerField }) => (
                                             <textarea
-                                                value={(
-                                                    controllerField.value ?? []
-                                                ).join("\n")}
+                                                value={(controllerField.value ?? []).join("\n")}
                                                 onChange={(event) =>
                                                     controllerField.onChange(
-                                                        event.target.value.split(
-                                                            "\n"
-                                                        )
+                                                        event.target.value.split("\n")
                                                     )
                                                 }
                                                 onBlur={controllerField.onBlur}
@@ -742,7 +740,7 @@ function ExperienceFields({
                                             />
                                         )}
                                     />
-                                    <p className="mt-2 text-[11px] text-slate-400">
+                                    <p className="mt-1.5 text-[10px] text-slate-400 sm:mt-2 sm:text-[11px]">
                                         {t.descriptionHint}
                                     </p>
                                 </Field>
@@ -765,7 +763,7 @@ function ExperienceFields({
                 }
                 className={addButtonClass}
             >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 {t.addExperience}
             </button>
         </EditorCard>
@@ -798,38 +796,37 @@ function EducationFields({
                 count={fields.length}
             />
 
-            <div className="space-y-4">
+            <div className="space-y-3 sm:space-y-4">
                 {fields.length === 0 && <EmptyState text={t.empty} />}
 
                 {fields.map((field, index) => (
                     <div
                         key={field.fieldId}
-                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-950/50"
+                        className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4 dark:border-slate-800 dark:bg-slate-950/50"
                     >
-                        <div className="mb-5 flex items-center justify-between gap-3">
+                        <div className="mb-3 flex items-center justify-between gap-2 sm:mb-5 sm:gap-3">
                             <div className="flex items-center gap-2">
-                                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-100 text-xs font-bold text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-400">
+                                <span className="flex h-6 w-6 items-center justify-center rounded-lg bg-indigo-100 text-[11px] font-bold text-indigo-700 sm:h-7 sm:w-7 sm:text-xs dark:bg-indigo-500/10 dark:text-indigo-400">
                                     {index + 1}
                                 </span>
-                                <span className="text-xs font-bold text-slate-700 dark:text-slate-300">
+                                <span className="text-[11px] font-bold text-slate-700 sm:text-xs dark:text-slate-300">
                                     {t.formation} {index + 1}
                                 </span>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => remove(index)}
-                                className="rounded-lg p-2 text-red-500 transition-colors hover:bg-red-50 dark:hover:bg-red-500/10"
+                                className="rounded-lg p-1.5 text-red-500 transition-colors hover:bg-red-50 sm:p-2 dark:hover:bg-red-500/10"
+                                aria-label={`${t.remove} ${index + 1}`}
                             >
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             </button>
                         </div>
 
-                        <div className="grid gap-4 sm:grid-cols-2">
+                        <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
                             <Field label={t.degree}>
                                 <input
-                                    {...register(
-                                        `${name}.${index}.degree` as const
-                                    )}
+                                    {...register(`${name}.${index}.degree` as const)}
                                     className={inputClass}
                                     placeholder={t.degree}
                                 />
@@ -837,9 +834,7 @@ function EducationFields({
 
                             <Field label={t.school}>
                                 <input
-                                    {...register(
-                                        `${name}.${index}.school` as const
-                                    )}
+                                    {...register(`${name}.${index}.school` as const)}
                                     className={inputClass}
                                     placeholder={t.school}
                                 />
@@ -848,9 +843,7 @@ function EducationFields({
                             <div className="sm:col-span-2">
                                 <Field label={t.year} icon={CalendarDays}>
                                     <input
-                                        {...register(
-                                            `${name}.${index}.year` as const
-                                        )}
+                                        {...register(`${name}.${index}.year` as const)}
                                         className={inputClass}
                                         placeholder="2026"
                                     />
@@ -873,7 +866,7 @@ function EducationFields({
                 }
                 className={addButtonClass}
             >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 {t.addEducation}
             </button>
         </EditorCard>
@@ -919,7 +912,7 @@ function SkillsFields({
                         />
                     )}
                 />
-                <p className="mt-2 text-[11px] text-slate-400">
+                <p className="mt-1.5 text-[10px] text-slate-400 sm:mt-2 sm:text-[11px]">
                     {t.skillsHint}
                 </p>
             </Field>
@@ -953,20 +946,18 @@ function LanguageFields({
                 count={fields.length}
             />
 
-            <div className="space-y-3">
+            <div className="space-y-2.5 sm:space-y-3">
                 {fields.length === 0 && <EmptyState text={t.empty} />}
 
                 {fields.map((field, index) => (
                     <div
                         key={field.fieldId}
-                        className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:flex-row sm:items-end dark:border-slate-800 dark:bg-slate-950/50"
+                        className="flex flex-col gap-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3 sm:flex-row sm:items-end sm:gap-3 sm:p-4 dark:border-slate-800 dark:bg-slate-950/50"
                     >
                         <div className="flex-1">
                             <Field label={t.languageName}>
                                 <input
-                                    {...register(
-                                        `${name}.${index}.name` as const
-                                    )}
+                                    {...register(`${name}.${index}.name` as const)}
                                     className={inputClass}
                                     placeholder={t.languageName}
                                 />
@@ -975,9 +966,7 @@ function LanguageFields({
                         <div className="flex-1">
                             <Field label={t.languageLevel}>
                                 <input
-                                    {...register(
-                                        `${name}.${index}.level` as const
-                                    )}
+                                    {...register(`${name}.${index}.level` as const)}
                                     className={inputClass}
                                     placeholder={
                                         lang === "fr"
@@ -990,7 +979,8 @@ function LanguageFields({
                         <button
                             type="button"
                             onClick={() => remove(index)}
-                            className="flex h-11 w-11 shrink-0 items-center justify-center self-end rounded-xl border border-slate-200 text-red-500 transition-colors hover:border-red-200 hover:bg-red-50 dark:border-slate-700 dark:hover:border-red-900 dark:hover:bg-red-500/10"
+                            className="flex h-10 w-full shrink-0 items-center justify-center rounded-xl border border-slate-200 text-red-500 transition-colors hover:border-red-200 hover:bg-red-50 sm:h-11 sm:w-11 dark:border-slate-700 dark:hover:border-red-900 dark:hover:bg-red-500/10"
+                            aria-label={t.remove}
                         >
                             <Trash2 className="h-4 w-4" />
                         </button>
@@ -1008,7 +998,7 @@ function LanguageFields({
                 }
                 className={addButtonClass}
             >
-                <Plus className="h-4 w-4" />
+                <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                 {t.addLanguage}
             </button>
         </EditorCard>
@@ -1054,17 +1044,13 @@ function InterestsFields({
                         />
                     )}
                 />
-                <p className="mt-2 text-[11px] text-slate-400">
+                <p className="mt-1.5 text-[10px] text-slate-400 sm:mt-2 sm:text-[11px]">
                     {t.interestsHint}
                 </p>
             </Field>
         </EditorCard>
     );
 }
-
-/* -------------------------------------------------------------------------- */
-/*                              MAIN COMPONENT                                */
-/* -------------------------------------------------------------------------- */
 
 export default function ResumeForm({
     initialData,
@@ -1096,9 +1082,8 @@ export default function ResumeForm({
     });
 
     const t = translations[activeTab];
-    const tGlobal = translations.fr; // pour les messages globaux
+    const tGlobal = translations.fr;
 
-    /* ── Save ──────────────────────────────────────────────── */
     const onSubmit = async (values: ResumeFormValues) => {
         setIsSubmitting(true);
         setStatus(null);
@@ -1129,7 +1114,6 @@ export default function ResumeForm({
         }
     };
 
-    /* ── Translate FR → EN ─────────────────────────────────── */
     const handleTranslate = async () => {
         const confirmMessage =
             "Traduire automatiquement le contenu français vers l'anglais ? Le contenu anglais actuel sera remplacé.";
@@ -1139,7 +1123,6 @@ export default function ResumeForm({
         setStatus(null);
 
         try {
-            // Auto-save si modifications en cours
             if (isDirty) {
                 const values = getValues();
                 await updateResume({
@@ -1160,7 +1143,6 @@ export default function ResumeForm({
                 reset(values);
             }
 
-            // Traduction via DeepL
             await translateFromFrench();
 
             setStatus("success");
@@ -1186,12 +1168,11 @@ export default function ResumeForm({
     return (
         <form
             onSubmit={handleSubmit(onSubmit)}
-            className="space-y-6"
+            className="space-y-4 sm:space-y-5 lg:space-y-6"
             noValidate
         >
-            {/* ── Tabs + branding ───────────────────────────────── */}
-            <div className="rounded-2xl border border-slate-200 bg-white p-2 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="rounded-2xl border border-slate-200 bg-white p-1.5 shadow-sm sm:p-2 dark:border-slate-800 dark:bg-slate-900">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <div
                         className="flex gap-1"
                         role="tablist"
@@ -1202,16 +1183,15 @@ export default function ResumeForm({
                             role="tab"
                             aria-selected={activeTab === "fr"}
                             onClick={() => changeLanguage("fr")}
-                            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-semibold transition-all sm:flex-none ${
-                                activeTab === "fr"
-                                    ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
-                                    : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-                            }`}
+                            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[11px] font-semibold transition-all sm:flex-none sm:gap-2 sm:px-5 sm:py-3 sm:text-xs ${activeTab === "fr"
+                                ? "bg-indigo-600 text-white shadow-md shadow-indigo-600/20"
+                                : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                                }`}
                         >
                             <span>🇫🇷</span>
                             Français
                             {activeTab === "fr" && (
-                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                <CheckCircle2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                             )}
                         </button>
 
@@ -1220,50 +1200,47 @@ export default function ResumeForm({
                             role="tab"
                             aria-selected={activeTab === "en"}
                             onClick={() => changeLanguage("en")}
-                            className={`flex flex-1 items-center justify-center gap-2 rounded-xl px-5 py-3 text-xs font-semibold transition-all sm:flex-none ${
-                                activeTab === "en"
-                                    ? "bg-violet-600 text-white shadow-md shadow-violet-600/20"
-                                    : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
-                            }`}
+                            className={`flex flex-1 items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[11px] font-semibold transition-all sm:flex-none sm:gap-2 sm:px-5 sm:py-3 sm:text-xs ${activeTab === "en"
+                                ? "bg-violet-600 text-white shadow-md shadow-violet-600/20"
+                                : "text-slate-500 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                                }`}
                         >
                             <span>🇬🇧</span>
                             English
                             {activeTab === "en" && (
-                                <CheckCircle2 className="h-3.5 w-3.5" />
+                                <CheckCircle2 className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                             )}
                         </button>
                     </div>
 
-                    <div className="flex items-center gap-2 px-3 text-xs text-slate-400">
-                        <Globe className="h-4 w-4" />
+                    <div className="flex items-center justify-center gap-2 px-2 py-1 text-[10px] text-slate-400 sm:px-3 sm:text-xs">
+                        <Globe className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         {activeTab === "fr" ? t.version : t.versionEn}
                     </div>
                 </div>
             </div>
 
-            {/* ── Title header ──────────────────────────────────── */}
-            <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                 <div>
                     <div className="flex items-center gap-2">
-                        <span className="rounded-lg bg-indigo-50 p-2 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-                            <Sparkles className="h-4 w-4" />
+                        <span className="rounded-lg bg-indigo-50 p-1.5 text-indigo-600 sm:p-2 dark:bg-indigo-500/10 dark:text-indigo-400">
+                            <Sparkles className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         </span>
-                        <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                        <h3 className="text-sm font-bold text-slate-900 sm:text-base dark:text-white">
                             {t.tab}
                         </h3>
                     </div>
-                    <p className="mt-2 text-xs text-slate-500 dark:text-slate-400">
+                    <p className="mt-1.5 text-[11px] text-slate-500 sm:mt-2 sm:text-xs dark:text-slate-400">
                         {t.subtitle}
                     </p>
                 </div>
 
-                <div className="flex items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
-                    <FileText className="h-4 w-4 text-indigo-500" />
+                <div className="flex items-center gap-2 self-start rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[10px] font-semibold text-slate-500 sm:px-3 sm:py-2 sm:text-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400">
+                    <FileText className="h-3.5 w-3.5 text-indigo-500 sm:h-4 sm:w-4" />
                     {activeTab.toUpperCase()} · A4
                 </div>
             </div>
 
-            {/* ── Sections ──────────────────────────────────────── */}
             <ProfileFields
                 lang={activeTab}
                 register={register}
@@ -1304,64 +1281,62 @@ export default function ResumeForm({
                 control={control}
             />
 
-            {/* ── Feedback ──────────────────────────────────────── */}
             {status && (
                 <div
                     role="status"
                     aria-live="polite"
-                    className={`flex items-center gap-3 rounded-xl border p-4 ${
-                        status === "success"
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-500/10 dark:text-emerald-400"
-                            : "border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-500/10 dark:text-red-400"
-                    }`}
+                    className={`flex items-center gap-2 rounded-xl border p-3 sm:gap-3 sm:p-4 ${status === "success"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/50 dark:bg-emerald-500/10 dark:text-emerald-400"
+                        : "border-red-200 bg-red-50 text-red-700 dark:border-red-900/50 dark:bg-red-500/10 dark:text-red-400"
+                        }`}
                 >
                     {status === "success" ? (
-                        <CheckCircle2 className="h-5 w-5 shrink-0" />
+                        <CheckCircle2 className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
                     ) : (
-                        <AlertCircle className="h-5 w-5 shrink-0" />
+                        <AlertCircle className="h-4 w-4 shrink-0 sm:h-5 sm:w-5" />
                     )}
-                    <p className="text-xs font-medium">
+                    <p className="text-[11px] font-medium sm:text-xs">
                         {status === "success" ? tGlobal.saved : tGlobal.error}
                     </p>
                 </div>
             )}
 
-            {/* ── Action bar ────────────────────────────────────── */}
-            <div className="sticky bottom-4 z-30 rounded-2xl border border-slate-200 bg-white/95 p-3 shadow-xl shadow-slate-900/10 backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/95 sm:p-4">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div className="sticky bottom-2 z-30 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-xl shadow-slate-900/10 backdrop-blur-xl sm:bottom-4 sm:p-4 dark:border-slate-700 dark:bg-slate-900/95">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
                     <div className="hidden items-center gap-2 sm:flex">
                         <div
-                            className={`h-2 w-2 rounded-full ${
-                                isDirty ? "bg-amber-400" : "bg-emerald-500"
-                            }`}
+                            className={`h-2 w-2 rounded-full ${isDirty ? "bg-amber-400" : "bg-emerald-500"
+                                }`}
                         />
                         <p className="text-xs text-slate-500 dark:text-slate-400">
                             {isDirty ? tGlobal.unsaved : tGlobal.upToDate}
                         </p>
                     </div>
 
-                    <div className="flex flex-wrap gap-2 sm:ml-auto">
+                    <div className="flex gap-1.5 sm:ml-auto sm:gap-2">
                         <button
                             type="button"
                             onClick={resetForm}
                             disabled={isSubmitting || !isDirty}
-                            className={secondaryButtonClass}
+                            className={`${secondaryButtonClass} flex-1 px-2 py-2 sm:flex-none`}
+                            aria-label={t.reset}
                         >
-                            <RotateCcw className="h-4 w-4" />
-                            <span>{t.reset}</span>
+                            <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                            <span className="hidden sm:inline">{t.reset}</span>
                         </button>
 
                         <button
                             type="button"
                             onClick={handleTranslate}
                             disabled={isTranslating || isSubmitting}
-                            className="inline-flex items-center justify-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-xs font-semibold text-violet-700 transition-all hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-2 py-2 text-[11px] font-semibold text-violet-700 transition-all hover:bg-violet-100 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none sm:gap-2 sm:px-4 sm:py-3 sm:text-xs dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300 dark:hover:bg-violet-500/20"
                             title="Traduire automatiquement le contenu FR vers EN (DeepL)"
+                            aria-label={isTranslating ? t.translating : t.translate}
                         >
                             {isTranslating ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <Loader2 className="h-3.5 w-3.5 animate-spin sm:h-4 sm:w-4" />
                             ) : (
-                                <Languages className="h-4 w-4" />
+                                <Languages className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             )}
                             <span className="hidden sm:inline">
                                 {isTranslating ? t.translating : t.translate}
@@ -1371,18 +1346,16 @@ export default function ResumeForm({
                         <button
                             type="submit"
                             disabled={isSubmitting || !isDirty}
-                            className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-xs font-semibold text-white shadow-lg shadow-indigo-600/20 transition-all hover:-translate-y-0.5 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:flex-none"
+                            className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-[11px] font-semibold text-white shadow-lg shadow-indigo-600/20 transition-all hover:-translate-y-0.5 hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 sm:flex-none sm:gap-2 sm:px-5 sm:py-3 sm:text-xs"
                         >
                             {isSubmitting ? (
-                                <Loader2 className="h-4 w-4 animate-spin" />
+                                <Loader2 className="h-3.5 w-3.5 animate-spin sm:h-4 sm:w-4" />
                             ) : (
-                                <Save className="h-4 w-4" />
+                                <Save className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                             )}
-                            <span>
-                                {isSubmitting ? t.saving : t.save}
-                            </span>
+                            <span>{isSubmitting ? t.saving : t.save}</span>
                             {!isSubmitting && (
-                                <ChevronRight className="h-3.5 w-3.5" />
+                                <ChevronRight className="hidden h-3.5 w-3.5 sm:inline" />
                             )}
                         </button>
                     </div>
